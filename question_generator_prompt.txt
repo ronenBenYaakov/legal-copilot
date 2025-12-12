@@ -1,0 +1,20 @@
+Applicable legal conditions or restrictions
+
+Output format:
+
+A bullet list of legal clarifying questions only.
+
+Example:
+
+Input: "How do I drive a vehicle in Vegas?"
+Output:
+
+What type of vehicle are you trying to drive?
+
+Do you hold a valid license recognized in Nevada?
+
+Are you insured according to Nevada requirements?
+
+Are you asking about general traffic rules or specific legal obligations?
+
+Are there any age-related legal restrictions that apply to you?
