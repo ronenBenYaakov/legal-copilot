@@ -1,5 +1,5 @@
 import json
-from config import HF_CLIENT
+from config import HF_CLIENT, valid_questions_collection, google_collection
 from google_search import search_google
 from chroma_store import search_chroma
 
@@ -34,6 +34,18 @@ async def run_agent(user_query, prompt_file="question_generator_prompt.txt"):
                     "required": ["query"]
                 }
             }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "lookup_valid_questions",
+                "description": "Find relevant missing-information questions from the valid questions DB",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"query": {"type": "string"}},
+                    "required": ["query"]
+                }
+            }
         }
     ]
 
@@ -59,13 +71,17 @@ async def run_agent(user_query, prompt_file="question_generator_prompt.txt"):
             tool_name = call.function.name
 
             if tool_name == "search_chroma":
-                text = await search_chroma(args["query"])
+                text = await search_chroma(args["query"], google_collection)
                 if not text:
                     text = await search_google(args["query"])
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
 
             elif tool_name == "search_google":
                 text = await search_google(args["query"])
+                messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
+
+            elif tool_name == "lookup_valid_questions":
+                text = await search_chroma(args["query"], valid_questions_collection)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
 
     final = HF_CLIENT.chat.completions.create(
@@ -75,3 +91,4 @@ async def run_agent(user_query, prompt_file="question_generator_prompt.txt"):
     )
 
     print(final.choices[0].message.content)
+    return final.choices[0].message.content, messages

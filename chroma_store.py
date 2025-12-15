@@ -1,8 +1,8 @@
 import uuid
-from config import splitter, collection, SIMILARITY_THRESHOLD
+from config import splitter, SIMILARITY_THRESHOLD
 from embeddings import embed_text, cosine_similarity
 
-async def embed_and_save(text, source):
+async def embed_and_save(text, source, collection):
     chunks = splitter.split_text(text)
     for i, chunk in enumerate(chunks):
         vector = await embed_text(chunk)
@@ -13,7 +13,7 @@ async def embed_and_save(text, source):
             embeddings=[vector]
         )
 
-async def search_chroma(query):
+async def search_chroma(query, collection):
     query_vector = await embed_text(query)
     results = collection.get(include=["documents", "embeddings", "metadatas"])
 

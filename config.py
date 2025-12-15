@@ -29,4 +29,5 @@ splitter = RecursiveCharacterTextSplitter(
 )
 
 chroma_client = chromadb.PersistentClient(path="./chroma_db")
-collection = chroma_client.get_or_create_collection("google_snippets")
+google_collection = chroma_client.get_or_create_collection("google_snippets")
+valid_questions_collection = chroma_client.get_or_create_collection("valid_questions_db")
